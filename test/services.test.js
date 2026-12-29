@@ -154,6 +154,13 @@ test('browser capture maps timeline posts, merges kinds and stops at known posts
     JSON.stringify(JSON.stringify({ data: { entries: [{ content: { tweet_results: { result: current } } }] } })) +
     '}))</script>'
   const [embedded] = pageTweets(html)
+  const stream = JSON.stringify([
+    { kind: 1, requestId: 2, result: { kind: 0, value: { data: { entries: [entry(current)] } } } },
+  ])
+  assert.deepEqual(
+    pageTweets('<script type="application/json" data-graphql-request-stream nonce="n">' + stream + '</script>'),
+    [current],
+  )
   assert.deepEqual(xWebPost(embedded, ['like']), {
     title: 'Now',
     author: '@now',

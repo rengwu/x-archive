@@ -34,9 +34,17 @@ export function timelineTweets(json) {
   return out
 }
 
-// X also embeds the first page of a timeline in the HTML, as JSON inside a string.
+// X also embeds the first page of a timeline in the HTML, either in a JSON script
+// element or, in earlier pages, as JSON inside a string.
 export function pageTweets(html) {
   const out = []
+  for (const m of html.matchAll(/<script\b[^>]*\btype="application\/json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    if (!m[1].includes('tweet_results')) continue
+    try {
+      out.push(...timelineTweets(JSON.parse(m[1])))
+    } catch {}
+  }
+  if (out.length) return out
   for (const m of html.matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
     if (!m[1].includes('tweet_results')) continue
     try {
