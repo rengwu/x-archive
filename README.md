@@ -1,12 +1,14 @@
 # X Archive
 
-A self-hosted library for X bookmarks and likes. Search posts, play downloaded media, import a Kaleidostash archive and optionally share a read-only feed with Hyperboard.
+A self-hosted library for X bookmarks and likes. Search posts, play downloaded media, import a Kaleidostash archive and optionally share a read-only feed with [Hyperboard](https://github.com/rengwu/hyperboard).
 
 ## Try the demo
 
-Use Node 24 with SQLite FTS5. Run these commands from the repository root.
+Use Node 24 with SQLite FTS5.
 
 ```sh
+git clone https://github.com/rengwu/x-archive.git
+cd x-archive
 npm ci
 npm run demo
 ```
@@ -23,7 +25,7 @@ cp -n .env.example .env
 openssl rand -hex 32
 ```
 
-Set `APP_KEY` in `.env` to that key and keep it with your backups. Use the exact browser origin for `PUBLIC_URL`. The default is [http://127.0.0.1:4311](http://127.0.0.1:4311). Set `PORT` as well if you change the port.
+Set `APP_KEY` in `.env` to that key and keep it with your backups. Use the exact browser origin for `PUBLIC_URL`. The default is [http://127.0.0.1:4311](http://127.0.0.1:4311). Set `PORT` as well if you change the port. Data is stored in `./data` unless you set `DATA_DIR`.
 
 After installing dependencies, create a user once. In Bash, run the following and enter a password of 12–512 characters.
 
@@ -60,6 +62,13 @@ To import an existing archive, stop the service and run `node --env-file=.env se
 - **Browser capture** is off by default. Set `X_CAPTURE_ENABLED=true` and restart. In Settings → X account, paste your own X session cookie value into the private field. Use Update to renew an expired session. With a local display you can instead stop the service, run `node --env-file=.env server.js x-login alex` and restart. Check the platform terms before enabling capture. Browser automation may lead to account restrictions and may break when X changes.
 - **Optional paid API** requires OAuth 2.0 with PKCE, the callback `<PUBLIC_URL>/oauth/callback`, `X_CLIENT_ID` and a secret for confidential clients. Review pricing and set a budget before enabling `X_SYNC_ENABLED=true` and choosing Authorize X.
 - **Sync** runs every 21,600 seconds by default. Adjust `SYNC_SECONDS` to change it. Previously observed saves accumulate. Some unlikes, deletions or visibility changes may not be detected. Disconnect deletes the local connection, its items, annotations and media.
+
+### What to expect during capture
+
+- On a desktop, a Chromium window opens and scrolls by itself during each sync, because X serves nothing to headless browsers. Leave it open. In Docker it runs on a virtual display.
+- Images and videos stay blank in that window. Capture blocks them to load less, then downloads the media separately.
+- Captured posts are saved when the scan finishes. If X limits requests partway (error 429), that scan adds nothing and posts already in the archive are kept. The next scheduled sync tries again.
+- A first scan of a long history reads up to 150 pages per timeline and may reach that limit. Set `X_CAPTURE_PAGES` to change the maximum. `X_PAGES` sets the pages per sync for the paid API and defaults to 2.
 
 ## Connect Hyperboard
 
